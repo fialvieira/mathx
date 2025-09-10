@@ -36,6 +36,16 @@ class MainController extends Controller
         $operations[] = $request->check_multiplication ? 'multiplication' : '';
         $operations[] = $request->check_division ? 'division' : '';
 
+        // Remove empty operations
+        foreach ($operations as $key => $value) {
+            if ($value == '') {
+                unset($operations[$key]);
+            }
+        }
+
+        // Reindex array
+        $operations = array_values($operations);
+
         // Get numbers (min and max)
         $min = $request->number_one;
         $max = $request->number_two;
@@ -64,7 +74,7 @@ class MainController extends Controller
                     $solution = $numer1 - $numer2;
                     break;
                 case 'multiplication':
-                    $exercise = "$numer1 * $numer2 =";
+                    $exercise = "$numer1 X $numer2 =";
                     $solution = $numer1 * $numer2;
                     break;
                 case 'division':
@@ -72,11 +82,18 @@ class MainController extends Controller
                     if ($numer2 == 0) {
                         $numer2 = 1;
                     }
-                    $exercise = "$numer1 / $numer2 =";
+                    $exercise = "$numer1 : $numer2 =";
                     $solution = $numer1 / $numer2;
                     break;
             }
+
+            // If $solution is a float number, round it to 2 decimal places
+            if (is_float($solution)) {
+                $solution = round($solution, 2);
+            }
+
             $exercises[] = [
+                'operation' => $operation,
                 'exercise_number' => $i,
                 'exercise' => $exercise,
                 'solution' => "$exercise $solution",
