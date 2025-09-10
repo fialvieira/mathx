@@ -16,7 +16,12 @@ class MainController extends Controller
         return view('home');
     }
 
-    public function generateExercises(Request $request)
+    /**
+     * Gera exercícios e retorna para a view.
+     * @param Request $request
+     * @return View
+     */
+    public function generateExercises(Request $request): View
     {
         // Form validation
         $request->validate([
@@ -99,7 +104,7 @@ class MainController extends Controller
                 'solution' => "$exercise $solution",
             ];
         }
-        dd($exercises);
+        return view('operations', ['exercises' => $exercises]);
     }
 
     public function printExercises()
