@@ -73,22 +73,20 @@ class MainController extends Controller
     public function printExercises()
     {
         // Check if exercises are in session
-        if (!session()->has('exercises')) {
-            return redirect()->route('home');
-        }
-        $exercises = session('exercises');
+        $exercises = $this->checkSession('exercises');
+
         echo '<pre>';
         echo '<h1>Exercícios de Matemática (' . env('APP_NAME') . ')</h1>';
         echo '<hr>';
         foreach ($exercises as $exercise) {
-            echo '<h2><small>' . str_pad($exercise['exercise_number'], 2, '0', STR_PAD_LEFT) . ' >> </small>' . $exercise['exercise'] . '</h2>';;
+            echo '<h2><small>' . $exercise['exercise_number'] . ' >> </small>' . $exercise['exercise'] . '</h2>';
         }
 
         // Solutions
         echo '<hr>';
         echo '<small>Soluções</small></br>';
         foreach ($exercises as $exercise) {
-            echo '<small>' . str_pad($exercise['exercise_number'], 2, '0', STR_PAD_LEFT) . ' >> ' . $exercise['solution'] . '</small></br>';
+            echo '<small>' . $exercise['exercise_number'] . ' >> ' . $exercise['solution'] . '</small></br>';
         }
 
         echo '</pre>';
@@ -96,7 +94,29 @@ class MainController extends Controller
 
     public function exportExercises()
     {
-        echo "Exportar exercícios para um arquivo de texto";
+        // Check if exercises are in session
+        $exercises = $this->checkSession('exercises');
+
+        // Create file to download with the exercises
+        $filename = 'exercises_' . env('APP_NAME') . '_' . date('YmdHis') . '.txt';
+        $content = "Exercícios de Matemática ('" . env('APP_NAME') . "')\n" . str_repeat('-', 20) . "\n";
+
+        // Exercícios
+        foreach ($exercises as $exercise) {
+            $content .= $exercise['exercise_number'] . ' >> ' . $exercise['exercise'] . "\n";
+        }
+
+        // Soluções
+        $content .= "\n";
+        $content .= "Soluções\n" . str_repeat('-', 20) . "\n";
+        foreach ($exercises as $exercise) {
+            $content .= $exercise['exercise_number'] . ' >> ' . $exercise['solution'] . "\n";
+        }
+
+        // Return file to download
+        return response($content)
+            ->header('Content-Type', 'text/plain')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 
     /**
@@ -146,9 +166,23 @@ class MainController extends Controller
 
         return [
             'operation' => $operation,
-            'exercise_number' => $index,
+            'exercise_number' => str_pad($index, 2, '0', STR_PAD_LEFT),
             'exercise' => $exercise,
             'solution' => "$exercise $solution",
         ];
+    }
+
+    /**
+     * Checa se os exercícios estão na sessão.
+     * @param $sessionName
+     * @return \Illuminate\Foundation\Application|\Illuminate\Http\RedirectResponse|\Illuminate\Session\SessionManager|mixed|object|null
+     */
+    private function checkSession($sessionName)
+    {
+        // Check if exercises are in session
+        if (!session()->has($sessionName)) {
+            return redirect()->route('home');
+        }
+        return session($sessionName);
     }
 }
