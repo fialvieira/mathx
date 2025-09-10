@@ -38,7 +38,7 @@
 
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" id="check_sum" name="check_sum" checked>
-                    <label class="form-check-label" for="check_sum">Soma</label>
+                    <label class="form-check-label" for="check_sum">Adição</label>
                 </div>
 
                 <div class="form-check mb-3">
@@ -100,12 +100,24 @@
         </div>
 
     </div>
-
 </form>
+
+{{-- Validation errors --}}
+@if ($errors->any())
+    <div class="container mt-4">
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+@endif
 
 <!-- footer -->
 <footer class="text-center mt-5">
-    <p class="text-secondary">MathX &copy; <span class="text-info">[ANO]</span></p>
+    <p class="text-secondary">MathX &copy; <span class="text-info">{{ date('Y') }}</span></p>
 </footer>
 
 <!-- bootstrap -->
